@@ -1,0 +1,27 @@
+name: Odayi guncelle
+on:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['room.mjs', 'generate.mjs', 'config.json']
+permissions:
+  contents: write
+concurrency: room
+jobs:
+  room:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node generate.mjs
+      - name: Degistiyse kaydet
+        run: |
+          git diff --quiet room.svg && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add room.svg
+          git commit -m "Oda guncellendi"
+          git pull --rebase
+          git push
